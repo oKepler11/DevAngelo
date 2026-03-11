@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flor Azul | DevAngelo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0f1e 0%, #1a1f2f 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Estrellas de fondo */
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            animation: starsTwinkle 4s infinite alternate;
+        }
+
+        @keyframes starsTwinkle {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.8; }
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+        }
+
+        /* Partículas flotantes */
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #4a90e2;
+            border-radius: 50%;
+            filter: blur(1px);
+            opacity: 0;
+            animation: particleFloat 8s infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { opacity: 0; transform: translateY(0) translateX(0); }
+            50% { opacity: 0.5; }
+            100% { opacity: 0; transform: translateY(-100px) translateX(50px); }
+        }
+
+        .container {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(74, 144, 226, 0.3);
+        }
+
+        .title {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 24px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #4a90e2, #7c4dff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 20px rgba(74, 144, 226, 0.5);
+            white-space: nowrap;
+            animation: titleGlow 3s infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            0% { text-shadow: 0 0 20px rgba(74, 144, 226, 0.5); letter-spacing: 4px; }
+            100% { text-shadow: 0 0 40px rgba(124, 77, 255, 0.8); letter-spacing: 6px; }
+        }
+
+        .subtitle {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+
+        .credit {
+            position: absolute;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .credit a {
+            color: #4a90e2;
+            text-decoration: none;
+        }
+
+        /* Mensaje "Para ti" */
+        .message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 64px;
+            font-weight: 700;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+            z-index: 20;
+            pointer-events: none;
+            text-shadow: 0 0 20px rgba(74, 144, 226, 0.8), 0 0 40px rgba(124, 77, 255, 0.5);
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            letter-spacing: 8px;
+            animation: messagePulse 3s infinite alternate;
+            white-space: nowrap;
+        }
+
+        .message.show {
+            opacity: 1;
+        }
+
+        @keyframes messagePulse {
+            0% { text-shadow: 0 0 20px rgba(74, 144, 226, 0.8), 0 0 40px rgba(124, 77, 255, 0.5); transform: translate(-50%, -50%) scale(1); }
+            100% { text-shadow: 0 0 40px rgba(74, 144, 226, 1), 0 0 80px rgba(124, 77, 255, 0.8); transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+        /* Pequeñas estrellas alrededor del mensaje */
+        .message-star {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            animation: messageStarFade 2s infinite;
+        }
+
+        @keyframes messageStarFade {
+            0% { opacity: 0; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+            100% { opacity: 0; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Estrellas generadas por JS -->
+    <div id="stars" class="stars"></div>
+    
+    <!-- Partículas generadas por JS -->
+    <div id="particles"></div>
+
+    <div class="container">
+        <canvas id="flowerCanvas" width="600" height="600"></canvas>
+        <div class="subtitle">✦ DEVANGELO ✦</div>
+        <div class="title">FLOR AZUL</div>
+        <div class="credit">creado con 💙 para compartir</div>
+    </div>
+
+    <!-- Mensaje "Para ti" -->
+    <div id="message" class="message">PARA TI</div>
+
+    <script>
+        // Generar estrellas de fondo
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 200; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 4 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Generar partículas flotantes
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.background = `hsl(${200 + Math.random() * 60}, 80%, 60%)`;
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Generar estrellas alrededor del mensaje
+        function createMessageStars() {
+            const message = document.getElementById('message');
+            for (let i = 0; i < 12; i++) {
+                const star = document.createElement('div');
+                star.className = 'message-star';
+                const angle = (i / 12) * Math.PI * 2;
+                const distance = 60;
+                star.style.left = `calc(50% + ${Math.cos(angle) * distance}px)`;
+                star.style.top = `calc(50% + ${Math.sin(angle) * distance}px)`;
+                star.style.animationDelay = i * 0.2 + 's';
+                star.style.background = i % 2 === 0 ? '#4a90e2' : '#7c4dff';
+                document.body.appendChild(star);
+            }
+        }
+
+        // Configuración del canvas
+        const canvas = document.getElementById('flowerCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Variables de animación
+        let growth = 0;
+        let bloomPhase = 0;
+        let time = 0;
+        let messageShown = false;
+
+        // Colores azules brillantes
+        const colors = {
+            stem: '#4a90e2',
+            leaf: '#7c4dff',
+            petal1: '#00c8ff',
+            petal2: '#4a90e2',
+            petal3: '#7c4dff',
+            center: '#ffd700',
+            glow: 'rgba(74, 144, 226, 0.3)'
+        };
+
+        function drawFlower() {
+            ctx.clearRect(0, 0, 600, 600);
+
+            // Dibujar brillo de fondo
+            ctx.shadowColor = '#4a90e2';
+            ctx.shadowBlur = 30;
+            
+            // Centro de la flor (donde nace)
+            const centerX = 300;
+            const centerY = 400;
+
+            // ========== TALLO (crece primero) ==========
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            
+            // Tallo curvo que crece
+            const stemHeight = 150 * growth;
+            const stemCurve = 30 * Math.sin(time * 2);
+            
+            ctx.quadraticCurveTo(
+                centerX + 40 + stemCurve, centerY - stemHeight * 0.6,
+                centerX, centerY - stemHeight
+            );
+            
+            ctx.strokeStyle = colors.stem;
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.shadowBlur = 20;
+            ctx.stroke();
+
+            // ========== HOJAS (aparecen durante el crecimiento) ==========
+            if (growth > 0.4) {
+                const leafSize = 25 * Math.min(1, (growth - 0.4) * 3);
+                
+                // Hoja izquierda
+                ctx.beginPath();
+                ctx.moveTo(centerX - 20, centerY - stemHeight * 0.4);
+                ctx.quadraticCurveTo(
+                    centerX - 50 - stemCurve, centerY - stemHeight * 0.4 - leafSize,
+                    centerX - 30, centerY - stemHeight * 0.4 - leafSize * 1.5
+                );
+                ctx.fillStyle = colors.leaf;
+                ctx.shadowColor = '#7c4dff';
+                ctx.shadowBlur = 20;
+                ctx.fill();
+
+                // Hoja derecha
+                ctx.beginPath();
+                ctx.moveTo(centerX + 20, centerY - stemHeight * 0.6);
+                ctx.quadraticCurveTo(
+                    centerX + 50 + stemCurve, centerY - stemHeight * 0.6 - leafSize,
+                    centerX + 30, centerY - stemHeight * 0.6 - leafSize * 1.5
+                );
+                ctx.fill();
+            }
+
+            // ========== BOTÓN FLORAL (se forma antes de abrir) ==========
+            if (growth > 0.7) {
+                const budSize = 40 * Math.min(1, (growth - 0.7) * 3.3);
+                
+                // Capullo brillante
+                ctx.beginPath();
+                ctx.ellipse(centerX, centerY - stemHeight - 10, budSize * 0.8, budSize, 0, 0, Math.PI * 2);
+                
+                // Gradiente para el botón
+                const budGradient = ctx.createRadialGradient(
+                    centerX - 10, centerY - stemHeight - 20, 0,
+                    centerX, centerY - stemHeight - 10, budSize
+                );
+                budGradient.addColorStop(0, '#7c4dff');
+                budGradient.addColorStop(1, '#4a90e2');
+                
+                ctx.fillStyle = budGradient;
+                ctx.shadowBlur = 30;
+                ctx.fill();
+            }
+
+            // ========== FLOR (se abre) ==========
+            if (growth >= 1) {
+                const flowerY = centerY - stemHeight - 20;
+                const bloomAmount = Math.sin(bloomPhase * Math.PI / 2); // 0 a 1
+                
+                // Pétalos con animación de apertura
+                for (let i = 0; i < 8; i++) {
+                    const angle = (i / 8) * Math.PI * 2 + time;
+                    const petalLength = 60 * bloomAmount;
+                    const petalWidth = 30 * bloomAmount;
+                    
+                    const x = centerX + Math.cos(angle) * petalLength * 0.8;
+                    const y = flowerY + Math.sin(angle) * petalLength * 0.4;
+                    
+                    ctx.beginPath();
+                    ctx.ellipse(
+                        x, y,
+                        petalWidth * 0.8,
+                        petalLength * 0.6,
+                        angle, 0, Math.PI * 2
+                    );
+                    
+                    // Gradiente de pétalo
+                    const petalGradient = ctx.createRadialGradient(
+                        x - 10, y - 10, 0,
+                        x, y, petalLength
+                    );
+                    petalGradient.addColorStop(0, colors.petal1);
+                    petalGradient.addColorStop(0.5, colors.petal2);
+                    petalGradient.addColorStop(1, colors.petal3);
+                    
+                    ctx.fillStyle = petalGradient;
+                    ctx.shadowColor = '#00c8ff';
+                    ctx.shadowBlur = 25;
+                    ctx.fill();
+                }
+                
+                // Centro de la flor
+                ctx.beginPath();
+                ctx.arc(centerX, flowerY, 25 * bloomAmount, 0, Math.PI * 2);
+                
+                const centerGradient = ctx.createRadialGradient(
+                    centerX - 5, flowerY - 5, 0,
+                    centerX, flowerY, 25
+                );
+                centerGradient.addColorStop(0, '#ffd700');
+                centerGradient.addColorStop(0.7, '#ffaa00');
+                centerGradient.addColorStop(1, '#ff8800');
+                
+                ctx.fillStyle = centerGradient;
+                ctx.shadowColor = '#ffd700';
+                ctx.shadowBlur = 30;
+                ctx.fill();
+
+                // Destellos en el centro
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.arc(centerX - 5, flowerY - 5, 8, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.fill();
+
+                // Polen brillante (partículas alrededor)
+                for (let i = 0; i < 12; i++) {
+                    const pollenAngle = (i / 12) * Math.PI * 2 + time * 2;
+                    const pollenX = centerX + Math.cos(pollenAngle) * 35;
+                    const pollenY = flowerY + Math.sin(pollenAngle) * 20;
+                    
+                    ctx.beginPath();
+                    ctx.arc(pollenX, pollenY, 3, 0, Math.PI * 2);
+                    ctx.fillStyle = `hsl(${50 + i * 10}, 100%, 70%)`;
+                    ctx.shadowBlur = 15;
+                    ctx.fill();
+                }
+            }
+
+            // Resetear sombra
+            ctx.shadowBlur = 0;
+            ctx.shadowColor = 'transparent';
+
+            // ========== ELEMENTOS EXTRA ==========
+            // Brillo mágico alrededor de la flor
+            if (growth > 0.8) {
+                ctx.shadowColor = '#4a90e2';
+                ctx.shadowBlur = 50;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY - stemHeight - 20, 100, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(74, 144, 226, 0.1)';
+                ctx.fill();
+            }
+
+            // Partículas de luz ascendentes
+            for (let i = 0; i < 5; i++) {
+                const particleX = centerX + (Math.random() - 0.5) * 100;
+                const particleY = centerY - stemHeight + (time * 50 + i * 30) % 200 - 100;
+                
+                ctx.beginPath();
+                ctx.arc(particleX, particleY, 2, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(74, 144, 226, ${0.3 + Math.sin(time + i) * 0.2})`;
+                ctx.shadowBlur = 10;
+                ctx.fill();
+            }
+        }
+
+        function animate() {
+            // Control de crecimiento (nacer)
+            if (growth < 1) {
+                growth += 0.002; // Velocidad de crecimiento
+            } else {
+                // Una vez crecida, animar apertura
+                if (bloomPhase < 1) {
+                    bloomPhase += 0.005;
+                } else if (!messageShown) {
+                    // Mostrar mensaje "Para ti" cuando la flor está completamente abierta
+                    document.getElementById('message').classList.add('show');
+                    messageShown = true;
+                    
+                    // Crear estrellas decorativas alrededor del mensaje
+                    createMessageStars();
+                }
+            }
+
+            time += 0.02;
+
+            drawFlower();
+            requestAnimationFrame(animate);
+        }
+
+        // Inicializar
+        createStars();
+        createParticles();
+        animate();
+
+        // Efecto de hover para más brillo
+        canvas.addEventListener('mouseenter', () => {
+            canvas.style.transition = 'box-shadow 0.3s';
+            canvas.style.boxShadow = '0 0 80px rgba(74, 144, 226, 0.6)';
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            canvas.style.boxShadow = '0 0 50px rgba(74, 144, 226, 0.3)';
+        });
+    </script>
+</body>
+</html>
